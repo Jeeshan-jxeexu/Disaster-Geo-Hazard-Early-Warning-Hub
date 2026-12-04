@@ -1,21 +1,21 @@
 // Static domain configuration: sources, hazards, metrics, default thresholds, locations.
 
 export const SOURCES = {
-  weather: { id: 'weather', label: 'Weather Stations', short: 'WX', reliability: 0.85, color: '#38bdf8' },
-  river: { id: 'river', label: 'River Gauges', short: 'RG', reliability: 0.9, color: '#22d3ee' },
-  seismic: { id: 'seismic', label: 'Seismic Sensors', short: 'SE', reliability: 0.95, color: '#a78bfa' },
-  satellite: { id: 'satellite', label: 'Satellite', short: 'SAT', reliability: 0.8, color: '#f472b6' },
-  chemical: { id: 'chemical', label: 'Chemical/Industrial Sensors', short: 'CHM', reliability: 0.9, color: '#facc15' },
-  citizen: { id: 'citizen', label: 'Citizen Reports', short: 'CIT', reliability: 0.4, color: '#4ade80' },
+  weather: { id: 'weather', label: 'Weather Stations', short: 'WX', reliability: 0.85 },
+  river: { id: 'river', label: 'River Gauges', short: 'RG', reliability: 0.9 },
+  seismic: { id: 'seismic', label: 'Seismic Sensors', short: 'SE', reliability: 0.95 },
+  satellite: { id: 'satellite', label: 'Satellite', short: 'SAT', reliability: 0.8 },
+  chemical: { id: 'chemical', label: 'Chemical/Industrial Sensors', short: 'CHM', reliability: 0.9 },
+  citizen: { id: 'citizen', label: 'Citizen Reports', short: 'CIT', reliability: 0.4 },
 }
 export const SOURCE_IDS = Object.keys(SOURCES)
 
 export const HAZARDS = {
-  flood: { id: 'flood', label: 'Flood', emoji: '🌊' },
-  earthquake: { id: 'earthquake', label: 'Earthquake', emoji: '🌍' },
-  storm: { id: 'storm', label: 'Storm / Cyclone', emoji: '🌀' },
-  chemical: { id: 'chemical', label: 'Chemical Leak', emoji: '☣️' },
-  landslide: { id: 'landslide', label: 'Landslide', emoji: '⛰️' },
+  flood: { id: 'flood', label: 'Flood' },
+  earthquake: { id: 'earthquake', label: 'Earthquake' },
+  storm: { id: 'storm', label: 'Storm / Cyclone' },
+  chemical: { id: 'chemical', label: 'Chemical Leak' },
+  landslide: { id: 'landslide', label: 'Landslide' },
 }
 export const HAZARD_IDS = Object.keys(HAZARDS)
 
@@ -63,9 +63,9 @@ export const LEVEL_IDS = ['green', 'yellow', 'orange', 'red']
 export const STATUSES = {
   new: { label: 'New', cls: 'bg-sky-500/15 text-sky-300' },
   acknowledged: { label: 'Acknowledged', cls: 'bg-indigo-500/15 text-indigo-300' },
-  dispatched: { label: 'Team Dispatched', cls: 'bg-fuchsia-500/15 text-fuchsia-300' },
-  resolved: { label: 'Resolved', cls: 'bg-emerald-500/15 text-emerald-300' },
-  false_alarm: { label: 'False Alarm', cls: 'bg-slate-500/20 text-slate-300' },
+  dispatched: { label: 'Team Dispatched', cls: 'bg-violet-500/15 text-violet-300' },
+  resolved: { label: 'Resolved', cls: 'bg-slate-400/15 text-slate-200' },
+  false_alarm: { label: 'False Alarm', cls: 'bg-slate-500/15 text-slate-400 line-through decoration-slate-500/60' },
 }
 export const CLOSED_STATUSES = ['resolved', 'false_alarm']
 

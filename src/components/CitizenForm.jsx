@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MapPin, Crosshair, Send, LocateFixed } from 'lucide-react'
+import { MapPin, Crosshair, Send, LocateFixed, Users } from 'lucide-react'
+import { HAZARD_ICON, ICON_STROKE } from './icons.js'
 import { HAZARDS, HAZARD_IDS, HOTSPOTS } from '../lib/config.js'
 import { makeId } from '../lib/generator.js'
 
@@ -72,60 +73,59 @@ export default function CitizenForm({ onSubmit, pickedPoint, onPickOnMap, pickMo
     setGeoMsg('')
   }
 
-  const input = (k) => `w-full bg-slate-800 border rounded-md px-2.5 py-1.5 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-1 ${show(k) ? 'border-red-500 focus:ring-red-500' : 'border-slate-700 focus:ring-orange-500'}`
-  const Err = ({ k }) => (show(k) ? <p className="text-[11px] text-red-400 mt-0.5" role="alert">{errors[k]}</p> : null)
+  const input = (k) => `field ${show(k) ? 'field-error' : ''}`
+  const Err = ({ k }) => (show(k) ? <p className="text-[11px] text-red-400 mt-1" role="alert">{errors[k]}</p> : null)
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 text-sm">
+    <form onSubmit={submit} noValidate className="p-5 space-y-4 text-[13px]">
       <div>
-        <h3 className="font-semibold text-white">Report a hazard</h3>
-        <p className="text-xs text-slate-400">Your report is fused with nearby sensor data instantly. Citizen reports carry lower weight (0.4) until a sensor confirms them.</p>
+        <p className="text-[13px] text-slate-400 leading-relaxed flex gap-2.5"><Users className="w-4 h-4 mt-0.5 text-amber-signal shrink-0" strokeWidth={ICON_STROKE} />Your report is fused with nearby sensor data instantly. Citizen reports start at 40% credibility until a sensor confirms them.</p>
       </div>
 
       <div>
-        <label className="text-xs text-slate-400">Your name (optional)</label>
+        <label className="label block mb-1.5">Your name (optional)</label>
         <input className={input('reporter')} value={f.reporter} onChange={set('reporter')} placeholder="Anonymous" maxLength={60} />
       </div>
 
       <div>
-        <label className="text-xs text-slate-400" htmlFor="loc">Location name *</label>
+        <label className="label block mb-1.5" htmlFor="loc">Location name *</label>
         <input id="loc" className={input('locationName')} value={f.locationName} onChange={set('locationName')} onBlur={blur('locationName')} placeholder="e.g. Pandu Ghat, Guwahati" />
         <Err k="locationName" />
-        <select className="mt-1.5 w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-300" value="" onChange={(e) => fillHotspot(e.target.value)} aria-label="Quick-fill a monitored location">
+        <select className="field mt-2 !py-1.5 !text-[12px] text-slate-400" value="" onChange={(e) => fillHotspot(e.target.value)} aria-label="Quick-fill a monitored location">
           <option value="">Quick-fill a monitored location…</option>
           {HOTSPOTS.map((h) => <option key={h.name} value={h.name}>{h.name}</option>)}
         </select>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs text-slate-400" htmlFor="lat">Latitude *</label>
+          <label className="label block mb-1.5" htmlFor="lat">Latitude *</label>
           <input id="lat" inputMode="decimal" className={input('lat')} value={f.lat} onChange={set('lat')} onBlur={blur('lat')} placeholder="26.1445" />
           <Err k="lat" />
         </div>
         <div>
-          <label className="text-xs text-slate-400" htmlFor="lng">Longitude *</label>
+          <label className="label block mb-1.5" htmlFor="lng">Longitude *</label>
           <input id="lng" inputMode="decimal" className={input('lng')} value={f.lng} onChange={set('lng')} onBlur={blur('lng')} placeholder="91.7362" />
           <Err k="lng" />
         </div>
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={onPickOnMap} className={`flex-1 text-xs rounded-md px-2 py-1.5 flex items-center justify-center gap-1 ${pickMode ? 'bg-emerald-700 text-white' : 'bg-slate-800 hover:bg-slate-700'}`}>
-          <Crosshair className="w-3.5 h-3.5" />{pickMode ? 'Click the map…' : 'Pick on map'}
+        <button type="button" onClick={onPickOnMap} className={`btn flex-1 ${pickMode ? 'btn-solid !border-amber-signal text-amber-signal' : 'btn-ghost'}`}>
+          <Crosshair className="w-4 h-4" strokeWidth={ICON_STROKE} />{pickMode ? 'Click the map…' : 'Pick on map'}
         </button>
-        <button type="button" onClick={useGps} className="flex-1 text-xs rounded-md px-2 py-1.5 bg-slate-800 hover:bg-slate-700 flex items-center justify-center gap-1">
-          <LocateFixed className="w-3.5 h-3.5" />Use my GPS
+        <button type="button" onClick={useGps} className="btn btn-ghost flex-1">
+          <LocateFixed className="w-4 h-4" strokeWidth={ICON_STROKE} />Use my GPS
         </button>
       </div>
-      {geoMsg && <p className="text-[11px] text-slate-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{geoMsg}</p>}
+      {geoMsg && <p className="text-[11px] text-slate-400 flex items-center gap-1"><MapPin className="w-3 h-3" strokeWidth={ICON_STROKE} />{geoMsg}</p>}
 
       <div>
-        <label className="text-xs text-slate-400">Hazard type *</label>
-        <div className="grid grid-cols-3 gap-1.5 mt-1" role="radiogroup" aria-label="Hazard type">
+        <label className="label block mb-1.5">Hazard type *</label>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Hazard type">
           {HAZARD_IDS.map((h) => (
             <button type="button" key={h} role="radio" aria-checked={f.hazard === h} onClick={() => { setF((p) => ({ ...p, hazard: h })); setTouched((t) => ({ ...t, hazard: true })) }}
-              className={`rounded-md px-1.5 py-1.5 text-xs border transition ${f.hazard === h ? 'border-orange-500 bg-orange-500/15 text-white' : show('hazard') ? 'border-red-500/60 bg-slate-800' : 'border-slate-700 bg-slate-800 hover:bg-slate-700'}`}>
-              {HAZARDS[h].emoji} {HAZARDS[h].label}
+              className={`chip-btn h-10 rounded-lg px-2 text-[12px] font-medium border flex items-center justify-center gap-1.5 transition-colors duration-150 ${f.hazard === h ? 'border-amber-signal bg-amber-signal/10 text-white' : show('hazard') ? 'border-red-500/60 bg-ops-bg text-slate-300' : 'border-ops-line bg-ops-bg text-slate-300 hover:border-ops-line-strong'}`}>
+              <HazardGlyph hazard={h} />{HAZARDS[h].label}
             </button>
           ))}
         </div>
@@ -133,20 +133,25 @@ export default function CitizenForm({ onSubmit, pickedPoint, onPickOnMap, pickMo
       </div>
 
       <div>
-        <label className="text-xs text-slate-400 flex justify-between"><span>How severe is it?</span><span className="text-slate-200">{f.severity} – {SEV_LABEL[Math.round(f.severity)]}</span></label>
-        <input type="range" min="1" max="5" step="1" value={f.severity} onChange={set('severity')} className="w-full accent-orange-500" />
+        <label className="label mb-1.5 flex justify-between"><span>How severe is it?</span><span className="mono normal-case tracking-normal text-slate-200">{f.severity} · {SEV_LABEL[Math.round(f.severity)]}</span></label>
+        <input type="range" min="1" max="5" step="1" value={f.severity} onChange={set('severity')} className="w-full accent-amber-500" aria-label="Severity from 1 to 5" />
       </div>
 
       <div>
-        <label className="text-xs text-slate-400 flex justify-between" htmlFor="desc"><span>Description *</span><span>{f.description.length}/300</span></label>
+        <label className="label mb-1.5 flex justify-between" htmlFor="desc"><span>Description *</span><span className="mono normal-case tracking-normal">{f.description.length}/300</span></label>
         <textarea id="desc" rows={3} className={input('description')} value={f.description} onChange={set('description')} onBlur={blur('description')} placeholder="What do you see? Water level, damage, smell, people affected…" />
         <Err k="description" />
       </div>
 
-      <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-md py-2 flex items-center justify-center gap-2">
-        <Send className="w-4 h-4" />Submit report
+      <button type="submit" className="btn btn-primary w-full !h-11">
+        <Send className="w-4 h-4" strokeWidth={2} />Submit report
       </button>
       {submitted && Object.keys(errors).length > 0 && <p className="text-xs text-red-400 text-center">Please fix {Object.keys(errors).length} field(s) above.</p>}
     </form>
   )
+}
+
+function HazardGlyph({ hazard }) {
+  const Icon = HAZARD_ICON[hazard]
+  return <Icon className="w-4 h-4" strokeWidth={ICON_STROKE} />
 }

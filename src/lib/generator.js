@@ -67,12 +67,17 @@ export function generateReport(intensity, enabledSources, now = Date.now()) {
     const source = pick(weighted)
     const metric = SOURCE_HAZARD_METRIC[hazard][source]
     const noisy = clamp01(intensity[key] + rand(-0.08, 0.08))
+    // ~4% of automated readings come from a malfunctioning sensor (stuck low or spiking)
+    const faulty = source !== 'citizen' && Math.random() < 0.04
+    const value = faulty
+      ? (Math.random() < 0.5 ? METRICS[metric].range[0] : +(METRICS[metric].range[1] * 1.3).toFixed(1))
+      : valueFromIntensity(metric, noisy)
     const report = {
       id: makeId('R'),
       source,
       hazard,
       ...jitter(h),
-      value: valueFromIntensity(metric, noisy),
+      value,
       unit: METRICS[metric].unit,
       timestamp: now,
       locationName: `${pick(h.subs)}, ${h.name}`,
@@ -111,7 +116,7 @@ export function seedReports(now = Date.now()) {
     r('weather', 'landslide', 28, 'mm/h', 8, at(H.Joshimath, 'Marwari', -0.01, 0.01)),
     // Mumbai flood (citizen only, low confidence)
     r('citizen', 'flood', 3, '/5', 7, at(H.Mumbai, 'Andheri Subway', 0.04, -0.03), { description: 'Subway waterlogged, traffic diverted' }),
-    // Patna river gauge, watch level
-    r('river', 'flood', 4.6, 'm', 3, at(H.Patna, 'Gandhi Ghat', 0.02, 0.01)),
+    // Faulty river gauge at Guwahati stuck near zero: flagged "Suspect sensor" by the fusion engine
+    r('river', 'flood', 1.2, 'm', 3, at(H.Guwahati, 'Uzan Bazar', 0.012, 0.01)),
   ]
 }

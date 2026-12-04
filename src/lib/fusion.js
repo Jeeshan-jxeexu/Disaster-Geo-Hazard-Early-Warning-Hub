@@ -28,6 +28,12 @@ export function normalizeReading(value, t) {
   return Math.max(0, Math.min(100, s))
 }
 
+export const LEVEL_RANK = { green: 0, yellow: 1, orange: 2, red: 3 }
+
+// A sensor reading whose normalized score differs from the median of the other sensor
+// readings in the same incident by more than this is flagged "suspect" and left out of scoring.
+export const OUTLIER_DELTA = 45
+
 export function levelFor(score) {
   if (score >= LEVELS.red.min) return 'red'
   if (score >= LEVELS.orange.min) return 'orange'
@@ -112,8 +118,19 @@ export function fuseReports(reports, thresholds, statusMap = {}) {
   }
 
   return clusters.map((c) => {
-    const s = scoreIncident(c.reports)
+    flagSuspectSensors(c.reports)
+    const trusted = (list) => (list.some((r) => !r.suspect) ? list.filter((r) => !r.suspect) : list)
+    const s = scoreIncident(trusted(c.reports))
+    const level = levelFor(s.severity)
     const st = statusMap[c.id]
+    // Auto-escalation rule: if the newest report (typically a new confirming source) pushed the
+    // incident up at least one alert level, flag it as escalated so operators notice the change.
+    let escalated = false
+    let escalatedFrom = null
+    if (c.reports.length > 1) {
+      const prevLevel = levelFor(scoreIncident(trusted(c.reports.slice(0, -1))).severity)
+      if (LEVEL_RANK[level] > LEVEL_RANK[prevLevel]) { escalated = true; escalatedFrom = prevLevel }
+    }
     // Name after the most common location among its reports
     const counts = {}
     c.reports.forEach((r) => { counts[r.locationName] = (counts[r.locationName] || 0) + 1 })
@@ -121,7 +138,11 @@ export function fuseReports(reports, thresholds, statusMap = {}) {
     return {
       ...c,
       ...s,
-      level: levelFor(s.severity),
+      level,
+      duplicatesMerged: c.reports.length - 1,
+      suspectCount: c.reports.filter((r) => r.suspect).length,
+      escalated,
+      escalatedFrom,
       locationName,
       status: st?.status ?? 'new',
       history: st?.history ?? [],
@@ -129,4 +150,23 @@ export function fuseReports(reports, thresholds, statusMap = {}) {
       reports: [...c.reports].sort((a, b) => b.timestamp - a.timestamp),
     }
   })
+}
+
+/**
+ * Faulty-sensor detection: compare each sensor reading with the median score of the other
+ * sensor readings in the same incident (needs at least 2 to compare against). Citizen reports
+ * are never flagged; they are already down-weighted by reliability.
+ */
+function flagSuspectSensors(reports) {
+  const sensors = reports.filter((r) => r.source !== 'citizen')
+  for (const r of sensors) {
+    const others = sensors.filter((o) => o !== r).map((o) => o.score).sort((a, b) => a - b)
+    if (others.length < 2) continue
+    const mid = others.length / 2
+    const median = others.length % 2 ? others[Math.floor(mid)] : (others[mid - 1] + others[mid]) / 2
+    if (Math.abs(r.score - median) > OUTLIER_DELTA) {
+      r.suspect = true
+      r.suspectReason = `Reads ${r.score} vs median ${Math.round(median)} of ${others.length} nearby sensors`
+    }
+  }
 }
